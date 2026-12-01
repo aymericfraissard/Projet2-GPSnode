@@ -1,5 +1,5 @@
 // gps
-
+console.log('DEBUT');
 const { SerialPort } = require('serialport')
 
 async function listPort() {
@@ -7,7 +7,7 @@ async function listPort() {
     console.log(ports);
 }
 
-//listPort();
+listPort();
 
 
 const port = new SerialPort({   //port com X
@@ -20,8 +20,8 @@ var tram = "";
 
 
 function identification(tram){
-    consol.log(tram);
-    if(tram.includes("$GPGGA")){
+    console.log(tram);
+    if(tram.startsWith("$GPGGA")){
         const split = tram.split(',');
         console.log("\n");
 
@@ -29,8 +29,8 @@ function identification(tram){
 
         console.log(split);
         
-        const latitude = split[1];
-        const longitude = split[3];
+        const latitude = split[2] + split[3];
+        const longitude = split[4] + split[5];
 
         console.log(latitude);
         console.log(longitude);
@@ -38,19 +38,19 @@ function identification(tram){
     }
 }
 
-// // // Read data that is available but keep the stream in "paused mode"
-// port.on('readable', function () {
-//     //console.log('Data:', port.read())
-//     const ascii = port.read().toString();
-//     //console.log(ascii);
-//     if (ascii.includes("$") || i > 0) {
-//         tram += ascii;
-//         i++;
-//     }
-//     if (ascii.includes("\r")) {
-//         //console.log(tram);
-//         identification(tram);
-//         tram = "";
-//         i = 0;
-//     }
-// })
+// // Read data that is available but keep the stream in "paused mode"
+port.on('readable', function () {
+    //console.log('Data:', port.read())
+    const ascii = port.read().toString();
+    //console.log(ascii);
+    if (ascii.includes("$") || i > 0) {
+        tram += ascii;
+        i++;
+    }
+    if (ascii.includes("\r")) {
+        //console.log(tram);
+        identification(tram);
+        tram = "";
+        i = 0;
+    }
+})
