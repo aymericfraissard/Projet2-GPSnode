@@ -11,6 +11,7 @@ const cookieParser = require('cookie-parser');
 
 app.use(cookieParser());
 app.use(express.static('html')); //Selection du dossier html
+app.use('/leaflet', express.static('node_modules/leaflet/dist'));
 app.use(express.json()); //Sert a utiliser json
 
 //Connexion a la base de donner
