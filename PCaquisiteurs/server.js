@@ -28,6 +28,15 @@ const port = new SerialPort({   //port com X
 var i = 0;
 var tram = "";
 
+function Decimal(v, dir) {
+    const d = Math.trunc(parseFloat(v) / 100) + (parseFloat(v) % 100) / 60;
+    if (dir === 'S' || dir === 'W') {
+    return -d;   // Sud ou Ouest -> -
+} else {
+    return d;    // Nord ou Est -> +
+}
+}
+
 
 function identification(tram){
     console.log(tram);
@@ -39,13 +48,13 @@ function identification(tram){
 
         console.log(split);
         
-        const latitude = split[2] + split[3];
-        const longitude = split[4] + split[5];
+        const latitude  = Decimal(split[2], split[3]);
+        const longitude = Decimal(split[4], split[5]);
 
         console.log(latitude);
         console.log(longitude);
 
-        db.query('INSERT INTO Position (latitude, longitude, trame_brute, id_avion) VALUES (?, ?, ?, 1)', 
+        db.query('INSERT INTO `Position` (latitude, longitude, trame_brute, id_avion) VALUES (?, ?, ?, 1)', 
             [latitude, longitude, tram.trim()], err => 
                 console.log(err ? err.message : 'Enregistré'))
 
