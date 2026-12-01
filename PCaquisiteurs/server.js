@@ -1,5 +1,15 @@
 // gps
 console.log('DEBUT');
+
+require('dotenv').config();
+const db = require('mysql2').createConnection({ 
+    host: process.env.DB_HOST,
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME
+})
+
+
 const { SerialPort } = require('serialport')
 
 async function listPort() {
@@ -38,7 +48,7 @@ function identification(tram){
     }
 }
 
-// // Read data that is available but keep the stream in "paused mode"
+
 port.on('readable', function () {
     //console.log('Data:', port.read())
     const ascii = port.read().toString();
