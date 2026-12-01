@@ -324,19 +324,3 @@ app.get('/api/positions', verifToken, (req, res) => {
     }
   );
 });
-
-
-// afficher carte
-
-function afficherCarte(){
-   const carte = L.map('map').setView([50.4, 1.9], 10);
-   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(carte);
-   fetch('/api/positions')
-        .then(res => res.json())
-        .then(points => {
-          points.forEach(p => {
-                L.marker([p.latitude, p.longitude]).addTo(carte);
-            });
-        });
-
-}
