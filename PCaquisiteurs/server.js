@@ -45,6 +45,10 @@ function identification(tram){
         console.log(latitude);
         console.log(longitude);
 
+        db.query('INSERT INTO Position (latitude, longitude, trame_brute, id_avion) VALUES (?, ?, ?, 1)', 
+            [latitude, longitude, tram.trim()], err => 
+                console.log(err ? err.message : 'Enregistré'))
+
     }
 }
 
