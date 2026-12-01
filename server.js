@@ -310,3 +310,16 @@ app.post('/modifmdp', verifToken, (req, res) => {
       )
     })
 })
+
+
+//GPS 
+//route
+app.get('/api/positions', verifToken, (req, res) => {
+  connection.query(
+    'SELECT p.latitude, p.longitude, p.date_heure, a.nom FROM `Position` p JOIN Avion a ON a.id_avion = p.id_avion ORDER BY p.date_heure',
+    (err, rows) => {
+      if (err) return res.status(500).json({ message: err.message });
+      res.json(rows);
+    }
+  );
+});
