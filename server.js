@@ -30,7 +30,7 @@ connection.connect((err) => {
 
 //Lire sur le port 3000
 app.listen(3001, () => {
-  console.log('Server is running on :3000');
+  console.log('le serveur tourne sur 172.29.18.200:3001');
 })
 
 //Gestion Inscription Utilisateur
