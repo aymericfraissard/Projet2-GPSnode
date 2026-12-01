@@ -80,12 +80,13 @@ app.post('/inscription', (req, res) => {
         [req.body.nom, req.body.prenom, req.body.email, hash, req.body.username],
         (err, results) => {
           if (err) {
+            //Login deja existant (necessite une contrainte UNIQUE sur la colonne login)
+            if (err.code === 'ER_DUP_ENTRY') {
+              return res.status(409).json({ message: 'Ce login est déjà utilisé' });
+            }
             console.log('Erreur Insertion dans la base ' + err);
             res.status(500).json({ message: 'Erreur bdd insertion', erreur: err });
             return;
-          }
-          if (rows.length > 0) {
-            return res.status(409).json({ message: 'Ce login est déjà utilisé' });
           }
           console.log('Insertion réussi');
           res.json({ message: 'Inscription reussie !' });
@@ -201,20 +202,19 @@ function verifToken(req, res, next) {
     return res.status(401).json({ message: 'Token invalide ou expiré' });
   }
 }
-function isAdmin(id){
+//Verifie dans la base si l'utilisateur est admin, le resultat est renvoye via callback(err, estAdmin)
+function isAdmin(id, callback) {
   connection.query(
-      'SELECT id,admin FROM User WHERE id = ?', [id], (err, results) => {
-        if (err) {
-          console.log("Erreur récupération de l'admin " + err);
-          return;
-        }
-        if (results.admin == 0) {
-          return false;
-        }
-        if (results.admin == 1) {
-          return true;
-        } 
-     }
+    'SELECT id,admin FROM User WHERE id = ?', [id], (err, results) => {
+      if (err) {
+        console.log("Erreur récupération de l'admin " + err);
+        return callback(err, false);
+      }
+      if (results.length == 0) {
+        return callback(null, false);
+      }
+      callback(null, results[0].admin == 1);
+    }
   )
 }
 app.post('/deconnexion', verifToken, (req, res) => {
@@ -226,7 +226,13 @@ app.post('/deconnexion', verifToken, (req, res) => {
 //Route pour la suppression du compte (uniquement pour les admin)
 app.post('/suppression', verifToken, (req, res) => {
 
-  if (isAdmin(req.user.id) === true) {
+  isAdmin(req.user.id, (err, admin) => {
+    if (err) {
+      return res.status(500).json({ message: 'Erreur vérification admin' });
+    }
+    if (!admin) {
+      return res.status(403).json({ message: "Ne prend pas tes reves pour une réalité, t'es pas admin" });
+    }
     connection.query(
       'DELETE FROM User WHERE id = ? ',
       [req.body.id], (err) => {
@@ -234,30 +240,31 @@ app.post('/suppression', verifToken, (req, res) => {
         res.json({ message: 'ok' });
       }
     )
-  } else if (isAdmin(req.user.id) === false) {
-    res.json({ message: "Ne prend pas tes reves pour une réalité, t'es pas admin" });
-  }
+  })
 
 })
 
 //route pour la modification du compte (uniquement pour les admin)
 app.post('/modification', verifToken, (req, res) => {
-  if (isAdmin(req.user.id) === true) {
+  isAdmin(req.user.id, (err, admin) => {
+    if (err) {
+      return res.status(500).json({ message: 'Erreur vérification admin' });
+    }
+    if (!admin) {
+      return res.status(403).json({ message: "Ne prend pas tes reves pour une réalité, t'es pas admin" });
+    }
     connection.query(
       'UPDATE User SET admin = ? WHERE id = ? ',
       [req.body.status, req.body.id], (err, results) => {
         if (err) {
           console.log("Erreur " + err);
+          res.status(500).json({ message: 'Erreur SQL' });
           return;
         }
-        if (results) {
-          res.json({message : "ok"});
-        }
+        res.json({ message: "ok" });
       }
     )
-  } else if (isAdmin(req.user.id) === false) {
-    res.json({ message: "Ne prend pas tes reves pour une réalité, t'es pas admin" });
-  }
+  })
 })
 
 //Route pour modifier le mot de passe du compte 
