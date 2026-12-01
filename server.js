@@ -3,7 +3,7 @@ require('dotenv').config();
 
 const express = require('express');
 const app = express();
-const bcrypt = require('bcryptjs');//POUR HASH
+const bcrypt = require('bcryptjs');//utilisation de bcrypt js cause probleme modul non trouvé
 const mysql = require('mysql2');//Mysql
 //Token
 const jwt = require('jsonwebtoken');

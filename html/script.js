@@ -144,6 +144,7 @@ function isConnect() {
                 panel.style.display = 'none';
                 acceuil.style.display = 'flex';
                 nomUtilisateur.innerHTML = data.login;
+                afficherCarte();
 
                 if (data.admin == 1) {
                     affichageUsers(data.results, data);
