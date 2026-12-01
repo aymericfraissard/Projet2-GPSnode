@@ -307,12 +307,14 @@ modifierBtn.addEventListener('click', () => {
 function afficherCarte(){
    const carte = L.map('map').setView([50.4, 1.9], 10);
    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(carte);
+   setTimeout(() => carte.invalidateSize(), 100);
    fetch('/api/positions')
         .then(res => res.json())
         .then(points => {
           points.forEach(p => {
                 L.marker([p.latitude, p.longitude]).addTo(carte);
             });
+            carte.fitBounds(points.map(p => [p.latitude, p.longitude]));
         });
 
 }
